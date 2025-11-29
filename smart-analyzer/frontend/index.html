@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Task Analyzer Pro</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Theme Toggle -->
+    <div class="theme-toggle">
+        <button id="themeToggle" class="theme-btn" title="Toggle Theme">
+            <i class="fas fa-moon"></i>
+        </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-tasks"></i>
+                <span>Smart Task Analyzer Pro</span>
+            </div>
+            <div class="nav-stats">
+                <div class="stat-item">
+                    <span class="stat-value" id="totalTasks">0</span>
+                    <span class="stat-label">Tasks</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="completedTasks">0</span>
+                    <span class="stat-label">Completed</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="totalHours">0</span>
+                    <span class="stat-label">Hours</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3><i class="fas fa-cog"></i> Strategy</h3>
+                <div class="strategy-selector">
+                    <select id="strategy" class="modern-select">
+                        <option value="smart_balance">🎯 Smart Balance</option>
+                        <option value="fastest_wins">⚡ Fastest Wins</option>
+                        <option value="high_impact">🚀 High Impact</option>
+                        <option value="deadline_driven">⏰ Deadline Driven</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3><i class="fas fa-filter"></i> Filters</h3>
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <input type="checkbox" id="filterHighPriority" class="filter-checkbox">
+                        <span class="checkmark"></span>
+                        High Priority Only
+                    </label>
+                    <label class="filter-label">
+                        <input type="checkbox" id="filterDueToday" class="filter-checkbox">
+                        <span class="checkmark"></span>
+                        Due Today
+                    </label>
+                    <label class="filter-label">
+                        <input type="checkbox" id="filterCompleted" class="filter-checkbox">
+                        <span class="checkmark"></span>
+                        Show Completed
+                    </label>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3><i class="fas fa-tags"></i> Categories</h3>
+                <div class="category-list" id="categoryList">
+                    <div class="category-item active" data-category="all">
+                        <span class="category-color" style="background: #6c757d;"></span>
+                        All Tasks
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3><i class="fas fa-chart-bar"></i> Quick Actions</h3>
+                <button class="sidebar-btn" id="analyzeBtn">
+                    <i class="fas fa-brain"></i> Analyze Tasks
+                </button>
+                <button class="sidebar-btn" id="getSuggestions">
+                    <i class="fas fa-lightbulb"></i> Get Suggestions
+                </button>
+                <button class="sidebar-btn" id="exportBtn">
+                    <i class="fas fa-download"></i> Export Data
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header Actions -->
+            <div class="content-header">
+                <div class="search-container">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="searchTasks" placeholder="Search tasks..." class="search-input">
+                </div>
+                <div class="header-actions">
+                    <button class="action-btn primary" id="addTaskBtn">
+                        <i class="fas fa-plus"></i> Add Task
+                    </button>
+                    <button class="action-btn secondary" id="bulkImportBtn">
+                        <i class="fas fa-upload"></i> Bulk Import
+                    </button>
+                </div>
+            </div>
+
+            <!-- Task Dashboard -->
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-list-check"></i> Task Overview</h3>
+                        <div class="view-toggle">
+                            <button class="toggle-btn active" data-view="list">
+                                <i class="fas fa-list"></i>
+                            </button>
+                            <button class="toggle-btn" data-view="kanban">
+                                <i class="fas fa-columns"></i>
+                            </button>
+                            <button class="toggle-btn" data-view="calendar">
+                                <i class="fas fa-calendar"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <!-- List View -->
+                        <div id="listView" class="view-content active">
+                            <div class="task-list-container">
+                                <div class="task-list-header">
+                                    <div class="sort-controls">
+                                        <select id="sortBy" class="sort-select">
+                                            <option value="priority">Sort by Priority</option>
+                                            <option value="due_date">Sort by Due Date</option>
+                                            <option value="importance">Sort by Importance</option>
+                                            <option value="estimated_hours">Sort by Duration</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div id="taskList" class="task-list"></div>
+                            </div>
+                        </div>
+
+                        <!-- Kanban View -->
+                        <div id="kanbanView" class="view-content">
+                            <div class="kanban-board">
+                                <div class="kanban-column" data-status="todo">
+                                    <div class="column-header">
+                                        <h4><i class="fas fa-circle-dot"></i> To Do</h4>
+                                        <span class="task-count">0</span>
+                                    </div>
+                                    <div class="column-content" id="todoColumn"></div>
+                                </div>
+                                <div class="kanban-column" data-status="in-progress">
+                                    <div class="column-header">
+                                        <h4><i class="fas fa-clock"></i> In Progress</h4>
+                                        <span class="task-count">0</span>
+                                    </div>
+                                    <div class="column-content" id="inProgressColumn"></div>
+                                </div>
+                                <div class="kanban-column" data-status="completed">
+                                    <div class="column-header">
+                                        <h4><i class="fas fa-check-circle"></i> Completed</h4>
+                                        <span class="task-count">0</span>
+                                    </div>
+                                    <div class="column-content" id="completedColumn"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Calendar View -->
+                        <div id="calendarView" class="view-content">
+                            <div class="calendar-container">
+                                <div class="calendar-header">
+                                    <button class="calendar-nav" id="prevMonth">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </button>
+                                    <h3 id="currentMonth"></h3>
+                                    <button class="calendar-nav" id="nextMonth">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </button>
+                                </div>
+                                <div class="calendar-grid" id="calendarGrid"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics Card -->
+                <div class="dashboard-card analytics-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-line"></i> Analytics</h3>
+                    </div>
+                    <div class="card-content">
+                        <div class="analytics-grid">
+                            <div class="metric-card">
+                                <div class="metric-value" id="productivityScore">0%</div>
+                                <div class="metric-label">Productivity Score</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-value" id="avgTaskTime">0h</div>
+                                <div class="metric-label">Avg Task Time</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-value" id="completionRate">0%</div>
+                                <div class="metric-label">Completion Rate</div>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="taskChart" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis Results -->
+            <div class="dashboard-card" id="resultsCard" style="display: none;">
+                <div class="card-header">
+                    <h3><i class="fas fa-brain"></i> Analysis Results</h3>
+                    <button class="close-btn" id="closeResults">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="card-content">
+                    <div id="results" class="results-container"></div>
+                </div>
+            </div>
+
+            <!-- Suggestions -->
+            <div class="dashboard-card" id="suggestionsCard" style="display: none;">
+                <div class="card-header">
+                    <h3><i class="fas fa-lightbulb"></i> AI Suggestions</h3>
+                    <button class="close-btn" id="closeSuggestions">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="card-content">
+                    <div id="suggestions" class="suggestions-container"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Add Task Modal -->
+    <div id="addTaskModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-plus"></i> Add New Task</h3>
+                <button class="close-modal" data-modal="addTaskModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="taskForm" class="task-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="title"><i class="fas fa-heading"></i> Title</label>
+                            <input type="text" id="title" required class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="category"><i class="fas fa-tag"></i> Category</label>
+                            <select id="category" class="form-select">
+                                <option value="work">Work</option>
+                                <option value="personal">Personal</option>
+                                <option value="urgent">Urgent</option>
+                                <option value="project">Project</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="due_date"><i class="fas fa-calendar"></i> Due Date</label>
+                            <input type="date" id="due_date" required class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="estimated_hours"><i class="fas fa-clock"></i> Estimated Hours</label>
+                            <input type="number" id="estimated_hours" min="0.5" step="0.5" required class="form-input">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="importance"><i class="fas fa-star"></i> Importance (1-10)</label>
+                            <div class="importance-slider">
+                                <input type="range" id="importance" min="1" max="10" value="5" class="slider">
+                                <span class="slider-value" id="importanceValue">5</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="status"><i class="fas fa-flag"></i> Status</label>
+                            <select id="status" class="form-select">
+                                <option value="todo">To Do</option>
+                                <option value="in-progress">In Progress</option>
+                                <option value="completed">Completed</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="description"><i class="fas fa-align-left"></i> Description</label>
+                        <textarea id="description" class="form-textarea" rows="3" placeholder="Optional task description..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="dependencies"><i class="fas fa-link"></i> Dependencies</label>
+                        <input type="text" id="dependencies" placeholder="e.g., task1, task2" class="form-input">
+                        <small class="form-help">Comma-separated task IDs</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="tags"><i class="fas fa-tags"></i> Tags</label>
+                        <input type="text" id="tags" placeholder="e.g., urgent, meeting, review" class="form-input">
+                        <small class="form-help">Comma-separated tags</small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn secondary" data-modal="addTaskModal">Cancel</button>
+                <button type="submit" form="taskForm" class="btn primary">
+                    <i class="fas fa-plus"></i> Add Task
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk Import Modal -->
+    <div id="bulkImportModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-upload"></i> Bulk Import Tasks</h3>
+                <button class="close-modal" data-modal="bulkImportModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="import-options">
+                    <div class="import-tab active" data-tab="json">JSON</div>
+                    <div class="import-tab" data-tab="csv">CSV</div>
+                </div>
+                <div class="import-content">
+                    <div id="jsonImport" class="import-panel active">
+                        <textarea id="bulkInput" placeholder='[{"title": "Fix bug", "due_date": "2025-11-30", "estimated_hours": 3, "importance": 8, "category": "work"}]' class="import-textarea"></textarea>
+                    </div>
+                    <div id="csvImport" class="import-panel">
+                        <input type="file" id="csvFile" accept=".csv" class="file-input">
+                        <div class="file-drop-zone" id="fileDropZone">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Drop CSV file here or click to browse</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn secondary" data-modal="bulkImportModal">Cancel</button>
+                <button type="button" id="loadBulk" class="btn primary">
+                    <i class="fas fa-upload"></i> Import Tasks
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications -->
+    <div id="notifications" class="notifications-container"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Processing...</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
